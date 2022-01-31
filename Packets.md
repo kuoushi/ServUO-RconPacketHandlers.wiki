@@ -1,0 +1,84 @@
+This page describes the packet format used in this library.
+
+# Packets and Commands
+
+Basic packet structure (spaces only added for visual clarity here):
+
+`0xFF FF FF FF 1C (challenge) (password) (parameters) 0A`
+
+Header: int 32, -1, 4 bytes of 0xFF
+
+Command: 0x1C (command identifier byte)
+
+Challenge: 8 random bytes the server uses to identify and verify commands.
+
+Password: Password given to authenticate users.
+
+Parameters: Anything else the command requires. Integers are 4 bytes. Booleans are 1 byte. Strings are an arbitrary number of bytes followed by a null byte (0x00)
+
+Footer: 0x0A (Closing byte to help verify packets)
+
+## GetChallenge
+
+`0x1A`
+
+Ex: `0xFF FF FF FF 1A 0A`
+
+Send this command with no following parameters to request a challenge code from the server. The server will respond with a packet containing a series of random bytes that you will need to save, then use in all of the following commands. I recommend you get a fresh challenge code every time you send any command, but it isn't necessary just yet.
+
+Server will send a packet like the following as a response:
+
+`0xFF FF FF FF 0A 20 11 22 33 44 55 66 77 88 20 32 0A`
+
+Header > Success byte > Delimiter > 8-byte challenge code > Delimiter > Success > Footer
+
+## Broadcast
+
+`0x1C`
+
+Ex: `0xFF FF FF FF 1C (challenge) (password) 00 (message) 00 (hue - int 32) 0A`
+
+Send this command with a challenge, the password, and your desired message to broadcast a message to the whole server. You will also need to include a 4-byte integer to specify a hue.
+
+## Channel Send
+
+`0x1D`
+
+Ex: `0xFF FF FF FF 1D (challenge) (password) 00 (channel) 00 (message) 00 (hue - int 32) 0A`
+
+Send this command with a challenge, the password, your desired channel, and a message to send a message to a specific chat channel in the server. You will also need to include a 4-byte integer to specify a hue.
+
+## Save
+
+`0x1E`
+
+Ex: `0xFF FF FF FF 1E (challenge) (password) 00 0A`
+
+Send this command with a challenge and the password to start a server save.
+
+# Shutdown/Restart
+
+`0x1F`
+
+Ex: `0xFF FF FF FF 1F (challenge) (password) 00 (save bool) (restart bool) 0A`
+
+Send this command with a challenge, the password, and then two 1-byte bools to specify whether or not the server should save and/or restart.
+
+## KeepAlive
+
+`0x20`
+
+Ex: `0xFF FF FF FF 20 0A`
+
+This command is used to refresh the last time a packet was sent from the given address. It isn't used currently, but in the coming versions challenges will be flushed unless they are kept alive. Sending other commands with a challenge also refreshes the challenge code's usage.
+
+
+# To Be Implemented
+
+## Status
+
+`0x1B`
+
+Ex: `0xFF FF FF FF 1B (challenge) (password) 00 0A`
+
+Send this command with a challenge and the password to request server status information. Response format is currently still being determined.
