@@ -72,6 +72,18 @@ Ex: `0xFF FF FF FF 20 0A`
 
 This command is used to refresh the last time a packet was sent from the given address. It isn't used currently, but in the coming versions challenges will be flushed unless they are kept alive. Sending other commands with a challenge also refreshes the challenge code's usage.
 
+# Verify Ownership to External Source
+
+`0x21`
+
+Ex: `0xFF FF FF FF 21 (challenge) (password) (code: int32) (account to link) 0a`
+
+This command is used to allow the remote bot/server to confirm ownership of an in-game account. The ServUO server will send a message to the specified account with the given integer challenge code in-game if a character on that account is online. Then, the player will use a command in-game using the given challenge code to confirm that they did ask for their account to be linked. The ServUO server will then finally send a packet containing the character's name and code to the remote server so that the remote server can confirm the link. Since this packet relies on user input, the initial response packet will only contain a success or failure byte. The packet containing the confirmation challenge code and account name will only be sent after the player types the given command.
+
+An example confirmation response packet (a byte-encoded string).
+
+Ex: `UO(tab)v(tab)account name(tab)code`
+
 
 # To Be Implemented
 
