@@ -32,13 +32,23 @@ Server will send a packet like the following as a response:
 
 Header > Success byte > Delimiter > 8-byte challenge code > Delimiter > Success > Footer
 
+## Status
+
+`0x1B`
+
+Ex: `0xFF FF FF FF 1B (challenge) (password) 00 0A`
+
+Send this command with a challenge and the password to request server status information. The response packet will look like the following:
+
+Ex: `0xFF FF FF FF 0A (shard name) 00 (online player count - int 32) (total character count - int 32) (total account count - int 32) (total item count - int 32) 0A`
+
 ## Broadcast
 
 `0x1C`
 
-Ex: `0xFF FF FF FF 1C (challenge) (password) 00 (message) 00 (hue - int 32) 0A`
+Ex: `0xFF FF FF FF 1C (challenge) (password) 00 (message) 00 (hue - int 32) (access level - int 32) 0A`
 
-Send this command with a challenge, the password, and your desired message to broadcast a message to the whole server. You will also need to include a 4-byte integer to specify a hue.
+Send this command with a challenge, the password, and your desired message to broadcast a message to the whole server. You will also need to include a 4-byte integer to specify a hue, and an access level (0 - 10). The access level lets you choose who you want to be able to see the broadcast. If you want players and up, it is 0. If you want staff and up, it is 2, etc.
 
 ## Channel Send
 
@@ -84,13 +94,26 @@ An example confirmation response packet (a byte-encoded string).
 
 Ex: `UO(tab)v(tab)account name(tab)code`
 
+# Kick/Ban a Mobile/Account
 
-# To Be Implemented
+`0x22`
 
-## Status
+Ex: `0xFF FF FF FF 22 (challenge) (password) (ban: 1-byte boolean) (kick: 1-byte boolean) (is account: 1-byte boolean) (mobile/account name) 00 0a`
 
-`0x1B`
+The `ban` and `kick` boolean bytes tell the server what you want to do. If `kick` is True and Ban is false, the user will simply be kicked. If both are True, the user will be kicked and banned. Etc. The `is account` boolean byte tells the server if the name being sent is an account or a mobile/character name. If the byte is True, then the name is an account name. If it is False, then the name is a character name.
 
-Ex: `0xFF FF FF FF 1B (challenge) (password) 00 0A`
+# Unban an Account
 
-Send this command with a challenge and the password to request server status information. Response format is currently still being determined.
+`0x23`
+
+Ex: `0xFF FF FF FF 23 (challenge) (password) (account name) 00 0a`
+
+This will unban the account specified. Nothing special. It will only take account names.
+
+# Online User List
+
+`0x24`
+
+Ex: `0xFF FF FF FF 24 (challenge) (password) (start index: int 32) (page size: int 32) 00 0a`
+
+This will return a packet containing a list of `page size` users, starting at `start index` and running until it hits the end of the list or the specified number of elements in page-size. If you pass `-1` to `page size`, it will attempt to return a list of all users. Not recommended for larger servers, and could actually break the script. Haven't been able to test much of the larger counts yet.
