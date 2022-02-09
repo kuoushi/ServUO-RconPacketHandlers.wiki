@@ -1,8 +1,8 @@
 This page describes the packet format used in this library.
 
-# Packets and Commands
+# RCON Packets and Commands
 
-Basic packet structure (spaces only added for visual clarity here):
+Basic packet structure for commands sent to the ServUO server (spaces only added for visual clarity here):
 
 `0xFF FF FF FF 1C (challenge) (password) (parameters) 0A`
 
@@ -117,3 +117,7 @@ This will unban the account specified. Nothing special. It will only take accoun
 Ex: `0xFF FF FF FF 24 (challenge) (password) (start index: int 32) (page size: int 32) 00 0a`
 
 This will return a packet containing a list of `page size` users, starting at `start index` and running until it hits the end of the list or the specified number of elements in page-size. If you pass `-1` to `page size`, it will attempt to return a list of all users. Not recommended for larger servers, and could actually break the script. Haven't been able to test much of the larger counts yet.
+
+# Log Packets
+
+Formatting for event logs sent from the server will be documented here.
