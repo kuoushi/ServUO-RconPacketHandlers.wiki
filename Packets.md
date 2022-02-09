@@ -66,7 +66,7 @@ Ex: `0xFF FF FF FF 1E (challenge) (password) 00 0A`
 
 Send this command with a challenge and the password to start a server save.
 
-# Shutdown/Restart
+## Shutdown/Restart
 
 `0x1F`
 
@@ -82,7 +82,7 @@ Ex: `0xFF FF FF FF 20 0A`
 
 This command is used to refresh the last time a packet was sent from the given address. It isn't used currently, but in the coming versions challenges will be flushed unless they are kept alive. Sending other commands with a challenge also refreshes the challenge code's usage.
 
-# Verify Ownership to External Source
+## Verify Ownership to External Source
 
 `0x21`
 
@@ -94,7 +94,7 @@ An example confirmation response packet (a byte-encoded string).
 
 Ex: `UO(tab)v(tab)account name(tab)code`
 
-# Kick/Ban a Mobile/Account
+## Kick/Ban a Mobile/Account
 
 `0x22`
 
@@ -102,7 +102,7 @@ Ex: `0xFF FF FF FF 22 (challenge) (password) (ban: 1-byte boolean) (kick: 1-byte
 
 The `ban` and `kick` boolean bytes tell the server what you want to do. If `kick` is True and Ban is false, the user will simply be kicked. If both are True, the user will be kicked and banned. Etc. The `is account` boolean byte tells the server if the name being sent is an account or a mobile/character name. If the byte is True, then the name is an account name. If it is False, then the name is a character name.
 
-# Unban an Account
+## Unban an Account
 
 `0x23`
 
@@ -110,7 +110,7 @@ Ex: `0xFF FF FF FF 23 (challenge) (password) (account name) 00 0a`
 
 This will unban the account specified. Nothing special. It will only take account names.
 
-# Online User List
+## Online User List
 
 `0x24`
 
