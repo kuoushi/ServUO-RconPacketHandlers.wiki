@@ -118,6 +118,55 @@ Ex: `0xFF FF FF FF 24 (challenge) (password) (start index: int 32) (page size: i
 
 This will return a packet containing a list of `page size` users, starting at `start index` and running until it hits the end of the list or the specified number of elements in page-size. If you pass `-1` to `page size`, it will attempt to return a list of all users. Not recommended for larger servers, and could actually break the script. Haven't been able to test much of the larger counts yet.
 
+## Add Log Packet Target
+
+`0x25`
+
+Ex: `0xFF FF FF FF 24 (challenge) (password) (ip address: string) (port: int 32) 00 0a`
+
+This will add a new target address for the server to send log packets to. Generally, you won't need this if you're using the config file to set your log targets, but it allows you to add one while the server is still running if necessary.
+
+## Remove Log Packet Target
+
+`0x26`
+
+Ex: `0xFF FF FF FF 24 (challenge) (password) (ip address: string) (port: int 32) 00 0a`
+
+This will remove a target address from the server's list of addresses to send log packets to. Generally, you won't need this if you're using the config file to set your log targets, but it allows you to remove one while the server is still running if necessary.
+
 # Log Packets
 
-Formatting for event logs sent from the server will be documented here.
+Logs sent from the ServUO server to a target will take the following format.
+
+`UO(tab)event type(tab)account name(tab)mobile serial(tab)mobile name(tab)region name(tab)coordinates(tab)ip address(tab)target mobile serial(tab)target mobile name(tab)message/extra`
+
+Think of it like a table with 11 columns. Every log packet will contain these 11 columns, but not all of them will have information in them since some of the events don't come with said information. (A `Shutdown` event, for instance, doesn't have any related account name since it's a System event.) Generally, any extra information can be found in the last column (such as with any chat channel or world chat messages, this last column will contain the text of the message itself).
+
+The only vague exception to the rule is with Chat events. The event type will be named `Chat.ChannelName`. So, if you have players chatting in the `General` channel, then `Chat.General` will be the event type.
+
+## List of Events
+The following list contains every event that the script is able to send to a given target address.
+* Speech
+* Login
+* Logout
+* Connected
+* Disconnected
+* Shutdown
+* PlayerMurdered
+* PlayerDeath
+* OnKilledBy
+* OnEnterRegion
+* CreateGuild
+* JoinGuild
+* CharacterCreated
+* Crashed
+* HelpRequest
+* RenameRequest
+* DeleteRequest
+* QuestComplete
+* AccountLogin
+* GameLogin
+* ClientTypeReceived
+* ClientVersionReceived
+* Chat Channel Message
+
